@@ -8,4 +8,5 @@ chmura/adres.txt
 chmura/wrangler.gotowy.json
 chmura/wdrozenie.ndjson
 .wrangler/
+dist/
 node_modules/

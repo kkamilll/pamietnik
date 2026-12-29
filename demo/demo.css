@@ -1,0 +1,8 @@
+#demo { margin: 0; padding: 8px 20px 6px; background: var(--tusz); color: #fff; text-align: center; font-size: 15px; }
+#demo a { color: #a9dcc0; }
+@media print { #demo { display: none; } }
+@media (min-width: 900px) {
+  #demo { position: sticky; top: 0; z-index: 4; height: 37px; }
+  #ramka { top: 37px; height: calc(100dvh - 37px); }
+  .zakladki { top: 37px; }
+}

@@ -1,6 +1,6 @@
 // Działanie bez zasięgu (tylko wersja internetowa): ostatnio widziana strona, wyjazdy i miniatury.
-const C = 'pamietnik-v1';
-const STRONA = ['/', '/style.css', '/app.js', '/ikona.svg', '/manifest.webmanifest', '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/maplibre-gl.css', '/vendor/maplibre-gl.js', '/vendor/leaflet-maplibre-gl.js', '/vendor/markercluster.css', '/vendor/markercluster.js', '/vendor/qrcode.js', '/vendor/overpass-latin.woff2', '/vendor/overpass-latin-ext.woff2', '/vendor/images/layers.png', '/vendor/images/layers-2x.png'];
+const C = 'pamietnik-v2';
+const STRONA = ['/', '/style.css', '/scal.js', '/app.js', '/ikona.svg', '/manifest.webmanifest', '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/maplibre-gl.css', '/vendor/maplibre-gl.js', '/vendor/leaflet-maplibre-gl.js', '/vendor/markercluster.css', '/vendor/markercluster.js', '/vendor/qrcode.js', '/vendor/overpass-latin.woff2', '/vendor/overpass-latin-ext.woff2', '/vendor/images/layers.png', '/vendor/images/layers-2x.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.all(STRONA.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 async function siecNajpierw(e, klucz) {

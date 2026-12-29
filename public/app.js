@@ -29,9 +29,11 @@ const KATEGORIE = ['Transport', 'Jedzenie', 'Atrakcje', 'Zakupy', 'Paliwo i park
 const WALUTY = ['PLN', 'EUR', 'USD', 'GBP', 'CZK', 'CHF', 'HUF', 'NOK', 'SEK', 'DKK', 'ISK', 'RON', 'BGN', 'HRK', 'TRY', 'UAH', 'ALL', 'BAM', 'MKD', 'RSD', 'GEL', 'EGP', 'MAD', 'TND', 'AED', 'ILS', 'THB', 'VND', 'IDR', 'JPY', 'KRW', 'CNY', 'INR', 'CAD', 'AUD', 'NZD', 'MXN', 'BRL'];
 
 /* ---------- dane i zapis ---------- */
+const DEMO = window.DEMO; // wersja pokazowa bez serwera (demo/demo.js)
 let podroze = [], brudne = new Set(), zapisTrwa = null, zegar;
 
 async function api(url, opcje) {
+  if (DEMO) return DEMO.api(url, opcje);
   let r;
   try { r = await fetch(url, opcje); } catch { throw new Error(CHMURA ? 'Brak internetu.' : 'Brak połączenia. Na komputerze musi być otwarte okno start.bat, a telefon musi być w tym samym Wi-Fi.'); }
   const d = await r.json().catch(() => ({}));
@@ -39,10 +41,8 @@ async function api(url, opcje) {
   return d;
 }
 const CHMURA = /(?:^|;\s*)tryb=chmura/.test(document.cookie); // wersja internetowa (chmura/worker.js)
-const LISTY = ['miejsca', 'noclegi', 'koszty', 'zdjecia', 'pomysly', 'notatki'];
 const bazy = new Map(); // ostatni stan znany serwerowi, potrzebny do łączenia zmian
 const norm = p => ({ pomysly: [], notatki: [], ...p }); // starsze wyjazdy nie mają tych list
-const takie = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Niewysłane zmiany leżą w pamięci przeglądarki, więc przetrwają brak zasięgu i zamknięcie strony.
 const zalegle = { czytaj() { try { return JSON.parse(localStorage.zalegle || '{}'); } catch { return {}; } }, pisz(z) { try { if (Object.keys(z).length) localStorage.zalegle = JSON.stringify(z); else localStorage.removeItem('zalegle'); return true; } catch { return false; } } };
@@ -50,30 +50,6 @@ let odlozone = true;
 function odloz(p) { const z = zalegle.czytaj(); z[p.id] = { p, baza: bazy.get(p.id) }; odlozone = zalegle.pisz(z); }
 function wyslane(id) { const z = zalegle.czytaj(); if (z[id]) { delete z[id]; zalegle.pisz(z); } }
 
-// Łączy zmiany z dwóch urządzeń: b = wspólny punkt wyjścia, l = tutaj, s = serwer. Zmienia l w miejscu.
-function scal(b, l, s) {
-  b = b || {};
-  for (const k of new Set([...Object.keys(s), ...Object.keys(l)])) if (k !== 'dni' && !LISTY.includes(k) && takie(l[k], b[k])) l[k] = s[k];
-  const dni = {}, bd = b.dni || {};
-  for (const d of new Set([...Object.keys(s.dni || {}), ...Object.keys(l.dni)])) {
-    const L = l.dni[d] || '', B = bd[d] || '', S = s.dni?.[d] || '';
-    dni[d] = L === B || L === S ? S : S === B ? L : L && S.includes(L) ? S : S && L.includes(S) ? L : `${S}\n${B && L.startsWith(B) ? L.slice(B.length).trim() : L}`;
-  }
-  l.dni = dni;
-  for (const k of LISTY) {
-    const wB = new Map((b[k] || []).map(x => [x.id, x])), wL = new Map(l[k].map(x => [x.id, x])), wS = new Set((s[k] || []).map(x => x.id));
-    const wynik = [];
-    for (const x of s[k] || []) {
-      const t = wL.get(x.id);
-      if (!t) { if (!wB.has(x.id)) wynik.push(x); } // nie ma tutaj, a było: usunięte tutaj
-      else wynik.push(takie(t, wB.get(x.id)) ? Object.assign(t, x) : t);
-    }
-    const nowe = l[k].filter(x => !wS.has(x.id) && !(wB.has(x.id) && takie(x, wB.get(x.id))));
-    l[k] = k === 'pomysly' ? [...nowe, ...wynik] : [...wynik, ...nowe];
-  }
-  l.rev = s.rev;
-  return l;
-}
 function przyjmij(d) {
   const z = zalegle.czytaj();
   podroze = d.podroze.map(norm);
@@ -113,7 +89,7 @@ function oproznij() {
         bazy.set(id, { ...JSON.parse(migawka), rev: p.rev });
         if (!brudne.has(id)) wyslane(id); else odloz(p);
         if ($('#komunikat').dataset.zapis) powiedz('');
-        if (CHMURA) caches?.open('pamietnik-v1').then(c => c.put('/api/podroze', new Response(JSON.stringify({ podroze, bledy: [] })))).catch(() => {});
+        if (CHMURA) caches?.open('pamietnik-v2').then(c => c.put('/api/podroze', new Response(JSON.stringify({ podroze, bledy: [] })))).catch(() => {});
       } catch (e) {
         brudne.add(id);
         if (e.kod === 409 && konflikty++ < 4) {
@@ -180,7 +156,8 @@ const maPunkt = x => Number.isFinite(x.lat) && Number.isFinite(x.lon);
 const punktPodrozy = p => maPunkt(p) ? p : [...p.miejsca, ...p.noclegi, ...p.zdjecia].find(maPunkt);
 const poDacie = (a, b) => (a.data || '9999').localeCompare(b.data || '9999');
 const miejscaPoKolei = p => [...p.miejsca].sort(poDacie);
-const foto = (p, z, mini) => `/zdjecia/${p.id}/${esc(mini ? z.mini : z.plik)}`;
+const adresPliku = (p, plik) => esc(DEMO ? DEMO.plik(p.id, plik) : `/zdjecia/${p.id}/${plik}`);
+const foto = (p, z, mini) => adresPliku(p, mini ? z.mini : z.plik);
 const okladka = p => p.zdjecia.find(z => z.id === p.okladka) || p.zdjecia[0];
 const trasaPkt = p => miejscaPoKolei(p).filter(maPunkt);
 const dlugosc = p => trasaPkt(p).reduce((s, m, i, l) => i ? s + L.latLng(l[i - 1].lat, l[i - 1].lon).distanceTo([m.lat, m.lon]) / 1000 : 0, 0);
@@ -432,7 +409,7 @@ function pokazNaMapie(id) {
 
 /* ---------- widoki ---------- */
 let szukane = '';
-const guzikTel = !CHMURA && ['localhost', '127.0.0.1'].includes(location.hostname) ? '<button data-a="telefon">Telefon</button>' : '';
+const guzikTel = !CHMURA && !DEMO && ['localhost', '127.0.0.1'].includes(location.hostname) ? '<button data-a="telefon">Telefon</button>' : '';
 const trasaUrl = () => { const [, w, id, zak] = location.hash.split('/'); return w === 'w' ? { p: podroze.find(x => x.id === id), zak: zak || 'dziennik' } : {}; };
 
 function rysuj() {
@@ -606,7 +583,7 @@ function zakPomysly(p) {
   return `<form class="szybki" data-f="pomysl"><input name="t" required placeholder="Wklej link albo wpisz pomysł" aria-label="Link lub pomysł" autocomplete="off"><button class="glowny">Dodaj</button></form>
     ${l.map(x => `<section class="pomysl ${x.zrobione ? 'zrobione' : ''}">
       <label class="ptak"><input type="checkbox" data-pomysl="${x.id}" ${x.zrobione ? 'checked' : ''} aria-label="Zaliczone: ${esc(x.nazwa)}"></label>
-      ${x.mini ? `<img src="/zdjecia/${p.id}/${esc(x.mini)}" alt="" loading="lazy">` : ''}
+      ${x.mini ? `<img src="${adresPliku(p, x.mini)}" alt="" loading="lazy">` : ''}
       <div><h3>${esc(x.nazwa)}</h3>${x.notatka ? `<p class="opis">${esc(x.notatka)}</p>` : ''}
       <div class="dodaj">${x.film?.typ === 'youtube' ? `<button data-a="odtworz" data-id="${x.id}">Odtwórz</button>` : ''}${linkOk(x.link) ? `<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Otwórz ${esc(serwis(x.link))}</a>` : ''}<button data-a="e-pomysl" data-id="${x.id}">Edytuj</button></div></div></section>`).join('')
     || '<p class="cichy">Zbieraj tu viralowe miejscówki i filmiki: rolki z TikToka, Instagrama i YouTube, knajpy, kadry do powtórzenia. Odhaczaj to, co już zaliczone.</p>'}`;
@@ -805,7 +782,7 @@ function formPodroz(p) {
       brudne.delete(p.id); await zapisTrwa;
       try { await api('/api/podroze/' + p.id, { method: 'DELETE' }); } catch (e) { return powiedz('Nie usunięto. ' + e.message, true); }
       podroze = podroze.filter(x => x !== p); location.hash = '#/'; rysuj();
-      wyslane(p.id); powiedz(CHMURA ? 'Wyjazd usunięty.' : 'Wyjazd przeniesiony do folderu dane/_kosz.');
+      wyslane(p.id); powiedz(CHMURA || DEMO ? 'Wyjazd usunięty.' : 'Wyjazd przeniesiony do folderu dane/_kosz.');
     },
   });
 }
@@ -911,6 +888,7 @@ async function wytrwale(f) {
 }
 const KAWALEK = 10 * 1024 * 1024;
 async function wyslij(url, plik, postep) {
+  if (DEMO) return DEMO.api(url, { method: 'PUT', body: plik });
   if (!CHMURA) return wyslijRaz(url, plik, postep);
   if (plik.size <= KAWALEK * 2) return wytrwale(() => wyslijRaz(url, plik, postep));
   const { upload } = await wytrwale(() => api(`${url}?start=${plik.size}`, { method: 'POST' })), u = encodeURIComponent(upload), czesci = [];

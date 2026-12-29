@@ -1,6 +1,10 @@
 # Pamiętnik podróży
 
+[![Testy](https://github.com/kkamilll/pamietnik/actions/workflows/ci.yml/badge.svg)](https://github.com/kkamilll/pamietnik/actions/workflows/ci.yml)
+
 Aplikacja do zapisywania wyjazdów: trasa na mapie, dziennik dzień po dniu, noclegi, koszty, zdjęcia i filmy.
+
+**[Demo na żywo](https://kkamilll.github.io/pamietnik/)** - działa w przeglądarce, na fikcyjnych danych, bez logowania. Zmiany znikają po odświeżeniu.
 
 ![Widok wyjazdu z dziennikiem i mapą](docs/screenshot.png)
 
@@ -20,10 +24,16 @@ Aplikacja do zapisywania wyjazdów: trasa na mapie, dziennik dzień po dniu, noc
 Wymaga Node.js 22.19 lub nowszego. Niczego więcej nie trzeba instalować.
 
 ```bash
-node server.js    # http://localhost:4870
+npm start    # http://localhost:4870
 ```
 
 W Windows wystarczy dwuklik na `start.bat`.
+
+| Komenda | Opis |
+| --- | --- |
+| `npm run dev` | Uruchomienie z restartem po zmianach |
+| `npm test` | Testy serwera, wersji internetowej, łączenia zmian i demo |
+| `npm run build:demo` | Buduje demo do katalogu `dist/` |
 
 | Plik | Opis |
 | --- | --- |
@@ -65,9 +75,9 @@ Usunięte rzeczy na komputerze trafiają do `dane/_kosz/`, a w internecie znikaj
 
 | | Gdzie | Baza | Co trzeba zrobić |
 | --- | --- | --- | --- |
-| **Teraz** | Na komputerze | pliki JSON | `start.bat` |
+| **Teraz** | GitHub Pages (demo) | brak, fikcyjne dane w pamięci przeglądarki | nic, publikuje się po każdym `git push` |
+| **Teraz** | Na komputerze | pliki JSON | `npm start` |
 | **Może być** | Cloudflare Workers | D1 (SQLite) i R2 | konto Cloudflare z włączonym R2, potem `wdroz-w-internecie.bat` |
-| **Później** | GitHub Pages (demo) | brak, dane w przeglądarce | przygotować wersję demo |
 | **Później** | Własny serwer (VPS) | SQLite | dodać do `server.js` logowanie hasłem i obsługę domeny |
 
 Wdrożenie na Cloudflare:
@@ -93,6 +103,9 @@ server.js        serwer na komputer
 wspolne.mjs      walidacja i nagłówki wspólne dla obu wersji
 public/          interfejs
 chmura/          wersja internetowa: serwer, wdrożenie, przenoszenie danych
+demo/            wersja działająca w przeglądarce (GitHub Pages)
+scripts/         budowa demo
+tests/           testy
 dane/            wyjazdy i zdjęcia (poza gitem)
 ```
 
