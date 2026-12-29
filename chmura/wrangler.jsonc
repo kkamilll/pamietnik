@@ -1,0 +1,11 @@
+{
+  "name": "pamietnik-podrozy",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "../public", "binding": "STRONA", "run_worker_first": true },
+  "d1_databases": [{ "binding": "BAZA", "database_name": "pamietnik-podrozy" }],
+  "r2_buckets": [{ "binding": "PLIKI", "bucket_name": "pamietnik-podrozy" }],
+  "vars": { "LIMIT_GB": "9.5" },
+  "triggers": { "crons": ["17 3 * * *"] }
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pamiętnik podróży</title>
+<meta name="theme-color" content="#f5f8f6">
+<link rel="icon" href="ikona.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="vendor/markercluster.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="uklad">
+  <main id="panel"></main>
+  <div id="ramka">
+    <div id="mapa" aria-label="Mapa"></div>
+    <div id="narzedzia" hidden>
+      <form id="szukacz"><input type="search" placeholder="Szukaj hotelu, miejsca, adresu" aria-label="Szukaj na mapie" autocomplete="off"><button class="glowny">Szukaj</button></form>
+      <div id="kategorie"></div>
+      <p id="stanmapy" role="status"></p>
+    </div>
+    <div id="dol"><button id="powieksz" type="button">Powiększ mapę</button><button id="przelot" type="button" hidden>Odtwórz trasę</button></div>
+  </div>
+</div>
+<dialog id="formularz"></dialog>
+<dialog id="podglad"></dialog>
+<dialog id="telefon"></dialog>
+<div id="komunikat" role="status"></div>
+<input type="file" id="pliki" accept="image/*,video/*" multiple hidden>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/leaflet-maplibre-gl.js"></script>
+<script src="vendor/markercluster.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

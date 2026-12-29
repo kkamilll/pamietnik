@@ -1,0 +1,11 @@
+# prywatne dane i hasła
+dane/
+kopia-z-internetu/
+chmura/haslo.txt
+chmura/adres.txt
+
+# pliki robocze wdrożenia
+chmura/wrangler.gotowy.json
+chmura/wdrozenie.ndjson
+.wrangler/
+node_modules/
